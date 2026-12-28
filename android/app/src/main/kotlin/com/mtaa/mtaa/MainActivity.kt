@@ -40,6 +40,13 @@ class MainActivity : FlutterActivity() {
                     getSharedPreferences("mtaa_session", MODE_PRIVATE).edit().clear().apply()
                     result.success(true)
                 }
+                "saveAdditionalAccount" -> {
+                    val id=call.argument<String>("id") ?: "";val token=call.argument<String>("token") ?: "";val user=call.argument<String>("user") ?: ""
+                    if(id.isBlank()||token.isBlank()||user.isBlank()) result.error("INVALID_ACCOUNT","Account details are incomplete.",null)
+                    else {val prefs=getSharedPreferences("mtaa_accounts",MODE_PRIVATE);val ids=prefs.getStringSet("ids",emptySet())?.toMutableSet()?:mutableSetOf();ids.add(id);prefs.edit().putStringSet("ids",ids).putString("token_$id",token).putString("user_$id",user).apply();result.success(true)}
+                }
+                "listAdditionalAccounts" -> {val prefs=getSharedPreferences("mtaa_accounts",MODE_PRIVATE);val ids=prefs.getStringSet("ids",emptySet())?:emptySet();result.success(ids.mapNotNull { id -> val user=prefs.getString("user_$id",null);if(user==null)null else mapOf("id" to id,"user" to user) })}
+                "getAdditionalAccountToken" -> {val id=call.argument<String>("id") ?: "";result.success(getSharedPreferences("mtaa_accounts",MODE_PRIVATE).getString("token_$id",null))}
                 "openUrl" -> {
                     val raw = call.argument<String>("url") ?: ""
                     val uri = Uri.parse(raw)

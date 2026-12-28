@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'mtaa_icon.dart';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -12,8 +14,12 @@ const _muted = Color(0xFF8696A0);
 class StatusMediaSelection {
   final XFile? file;
   final String? text;
-  const StatusMediaSelection.file(this.file) : text = null;
-  const StatusMediaSelection.text(this.text) : file = null;
+  final String? backgroundColor;
+  const StatusMediaSelection.file(this.file)
+    : text = null,
+      backgroundColor = null;
+  const StatusMediaSelection.text(this.text, this.backgroundColor)
+    : file = null;
 }
 
 class MtaaStatusMediaPicker extends StatefulWidget {
@@ -74,22 +80,24 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
       );
       await _loadAssets();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           loading = false;
           error = 'Could not open your gallery. ${e.toString()}';
         });
+      }
     }
   }
 
   Future<void> _loadAssets() async {
     final album = selectedAlbum;
     if (album == null) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           loading = false;
           assets = [];
         });
+      }
       return;
     }
     setState(() {
@@ -98,17 +106,19 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
     });
     try {
       final result = await album.getAssetListPaged(page: 0, size: 180);
-      if (mounted)
+      if (mounted) {
         setState(() {
           assets = result;
           loading = false;
         });
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           loading = false;
           error = 'Unable to read gallery items.';
         });
+      }
     }
   }
 
@@ -119,47 +129,26 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
       return;
     }
     final file = await ImagePicker().pickImage(source: ImageSource.camera);
-    if (file != null && mounted)
+    if (file != null && mounted) {
       Navigator.pop(context, StatusMediaSelection.file(file));
+    }
   }
 
   Future<void> _choose(AssetEntity asset) async {
     final file = await asset.file;
-    if (file != null && mounted)
+    if (file != null && mounted) {
       Navigator.pop(context, StatusMediaSelection.file(XFile(file.path)));
+    }
   }
 
   Future<void> _textStatus() async {
-    final controller = TextEditingController();
-    final value = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _panel,
-        title: const Text('Create text status'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLines: 5,
-          maxLength: 500,
-          decoration: const InputDecoration(
-            hintText: 'What would you like to share?',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('Next'),
-          ),
-        ],
+    final result = await Navigator.of(context).push<StatusMediaSelection>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const _TextStatusComposer(),
       ),
     );
-    controller.dispose();
-    if (value != null && value.trim().isNotEmpty && mounted)
-      Navigator.pop(context, StatusMediaSelection.text(value.trim()));
+    if (result != null && mounted) Navigator.pop(context, result);
   }
 
   void _comingSoon(String feature) => ScaffoldMessenger.of(context)
@@ -181,7 +170,7 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
                   color: Color(0xFF26343B),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: Colors.white, size: 24),
+                child: MtaaIcon(icon, color: Colors.white, size: 24),
               ),
               const SizedBox(height: 7),
               Text(
@@ -230,7 +219,7 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
                   left: 4,
                   child: IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, color: Colors.white),
+                    icon: const MtaaIcon(Icons.close, color: Colors.white),
                   ),
                 ),
               ],
@@ -268,7 +257,7 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
                     child: DropdownButton<AssetPathEntity>(
                       value: selectedAlbum,
                       dropdownColor: _panel,
-                      icon: const Icon(
+                      icon: const MtaaIcon(
                         Icons.keyboard_arrow_down,
                         color: Colors.white,
                       ),
@@ -319,7 +308,7 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          const MtaaIcon(
                             Icons.photo_library_outlined,
                             color: _muted,
                             size: 42,
@@ -348,7 +337,7 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
                         ),
                     itemCount: assets.length + 1,
                     itemBuilder: (context, index) {
-                      if (index == 0)
+                      if (index == 0) {
                         return InkWell(
                           onTap: _camera,
                           child: Container(
@@ -356,7 +345,7 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
                             child: const Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
+                                MtaaIcon(
                                   Icons.camera_alt_outlined,
                                   color: Colors.white,
                                   size: 34,
@@ -373,6 +362,7 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
                             ),
                           ),
                         );
+                      }
                       final asset = assets[index - 1];
                       return GestureDetector(
                         onTap: () => _choose(asset),
@@ -396,7 +386,7 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
                                 bottom: 5,
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    const MtaaIcon(
                                       Icons.videocam,
                                       color: Colors.white,
                                       size: 15,
@@ -429,4 +419,149 @@ class _MtaaStatusMediaPickerState extends State<MtaaStatusMediaPicker> {
     final s = seconds % 60;
     return '$m:${s.toString().padLeft(2, '0')}';
   }
+}
+
+class _TextStatusComposer extends StatefulWidget {
+  const _TextStatusComposer();
+  @override
+  State<_TextStatusComposer> createState() => _TextStatusComposerState();
+}
+
+class _TextStatusComposerState extends State<_TextStatusComposer> {
+  final controller = TextEditingController();
+  final focus = FocusNode();
+  static const colors = <Color>[
+    Color(0xFF075E54),
+    Color(0xFF128C7E),
+    Color(0xFF075985),
+    Color(0xFF1D4ED8),
+    Color(0xFF6D28D9),
+    Color(0xFF9333EA),
+    Color(0xFFBE185D),
+    Color(0xFFB45309),
+    Color(0xFF374151),
+    Color(0xFF111827),
+    Color(0xFF0F766E),
+    Color(0xFF7F1D1D),
+  ];
+  Color selected = colors.first;
+
+  @override
+  void dispose() {
+    controller.dispose();
+    focus.dispose();
+    super.dispose();
+  }
+
+  String colorHex(Color color) =>
+      '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: selected,
+    resizeToAvoidBottomInset: true,
+    body: SafeArea(
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const MtaaIcon(Icons.close_rounded, color: Colors.white),
+              ),
+              const Spacer(),
+              Text(
+                '${controller.text.length}/500',
+                style: const TextStyle(color: Colors.white70),
+              ),
+              IconButton(
+                onPressed: controller.text.trim().isEmpty
+                    ? null
+                    : () => Navigator.pop(
+                        context,
+                        StatusMediaSelection.text(
+                          controller.text.trim(),
+                          colorHex(selected),
+                        ),
+                      ),
+                icon: const MtaaIcon(
+                  Icons.check_rounded,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+            ],
+          ),
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: TextField(
+                  controller: controller,
+                  focusNode: focus,
+                  autofocus: true,
+                  maxLength: 500,
+                  maxLines: 6,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 27,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                  ),
+                  cursorColor: Colors.white,
+                  decoration: const InputDecoration(
+                    counterText: '',
+                    border: InputBorder.none,
+                    hintText: 'Type a status',
+                    hintStyle: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 25,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 13,
+              runSpacing: 12,
+              children: [
+                for (final color in colors)
+                  GestureDetector(
+                    onTap: () => setState(() => selected = color),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: selected == color
+                              ? Colors.white
+                              : Colors.white54,
+                          width: selected == color ? 3 : 1,
+                        ),
+                      ),
+                      child: selected == color
+                          ? const MtaaIcon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 17,
+                            )
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

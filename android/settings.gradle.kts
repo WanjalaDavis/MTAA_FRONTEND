@@ -1,4 +1,4 @@
-pluginManagement {
+﻿pluginManagement {
     val flutterSdkPath =
         run {
             val properties = java.util.Properties()
@@ -24,3 +24,7 @@ plugins {
     id("com.google.gms.google-services") version "4.4.4" apply false
 }
 include(":app")
+
+
+
+

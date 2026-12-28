@@ -1,7 +1,7 @@
 ﻿name: mtaa
 description: "MTAA Android Messaging Application"
 publish_to: 'none'
-version: 1.0.0+4009
+version: 1.0.20+20048
 environment:
   sdk: ^3.13.3
 dependencies:
@@ -21,6 +21,11 @@ dependencies:
   firebase_messaging: ^17.1.0
   permission_handler: 12.0.1
   photo_manager: ^3.7.1
+  video_player: ^2.14.1
+  flutter_local_notifications: 19.5.0
+  geolocator: ^14.2.0
+  google_fonts: ^9.0.0
+  qr_flutter: ^4.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -34,5 +39,6 @@ flutter:
           weight: 400
         - asset: assets/fonts/MtaaSans-Bold.ttf
           weight: 700
+
 
 

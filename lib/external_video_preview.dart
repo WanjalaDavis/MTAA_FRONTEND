@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'mtaa_icon.dart';
+import 'mtaa_cached_image_provider.dart';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -115,10 +118,10 @@ class _ExternalVideoPreviewState extends State<ExternalVideoPreview> {
               fit: StackFit.expand,
               children: [
                 if (_thumbnail != null)
-                  Image.network(
-                    _thumbnail!,
+                  Image(
+                    image: MtaaCachedImageProvider(_thumbnail!),
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _fallback(),
+                    errorBuilder: (_, _, _) => _fallback(),
                   )
                 else
                   _fallback(),
@@ -143,7 +146,7 @@ class _ExternalVideoPreviewState extends State<ExternalVideoPreview> {
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white70, width: 1.4),
                     ),
-                    child: Icon(
+                    child: MtaaIcon(
                       Icons.play_arrow_rounded,
                       color: Colors.white,
                       size: widget.fullScreen ? 58 : 44,
@@ -155,7 +158,7 @@ class _ExternalVideoPreviewState extends State<ExternalVideoPreview> {
                   bottom: 13,
                   child: Row(
                     children: [
-                      Icon(
+                      MtaaIcon(
                         widget.platform == 'youtube'
                             ? Icons.smart_display_rounded
                             : Icons.music_video_rounded,
@@ -211,7 +214,7 @@ class _ExternalVideoPreviewState extends State<ExternalVideoPreview> {
   Widget _fallback() => Container(
     color: const Color(0xFF18252D),
     alignment: Alignment.center,
-    child: Icon(
+    child: MtaaIcon(
       widget.platform == 'youtube'
           ? Icons.smart_display_rounded
           : Icons.music_video_rounded,
